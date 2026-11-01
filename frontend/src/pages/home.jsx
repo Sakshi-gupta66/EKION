@@ -3,13 +3,16 @@ import React from 'react'
 import { signInWithPopup } from 'firebase/auth'
 import api from '../../utils/axios'
 import { FcGoogle } from "react-icons/fc";
+import { useSelector, useDispatch } from 'react-redux'
+import { setUserData } from '../redux/userSlice'
 
 function Home() {
-
+  const {userData} =useSelector(state => state.user)
+  const dispatch = useDispatch()
   const handleLogin = async (token) => {
   try{
     const {data}  = await api.post("/api/auth/login",{token})
-    console.log(data)
+    dispatch(setUserData(data))
   }catch(error){
     console.log(error)
   }
@@ -25,23 +28,24 @@ function Home() {
   }
   return(
     <div className='flex h-screen bg-black text-white overflow-hidden'>
-
+      {!userData &&
       <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur'>
-        <div className='w-[340px] bg-[#13151c] border border-white/[0.08] rounded-2xl p-7 flex flex-col gap-5'>
-          <div className='flex flex-col gap-1'>
-            <h2 className='text-[17px] font-semibold text-slate-100 tracking-tight'>Welcome to EKION</h2>
-            <p className='text-[13px] text-slate-500'>Please login to continue</p>
-          </div>
-          <button className='w-full flex items-center justify-center gap-3
-           py-[11px] rounded-xl text-sm font-medium text-white bg-linear-to-br 
-           from-white-500 to-violet-600 hover:from-indigo-600 hover:to-violet-800 
-           border border-indigo-500/30 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 
-           transition-all duration-150 cursor-pointer' onClick={googleLogin}>
-            <FcGoogle  size={15}/>
-            <span>Login with Google</span>
-          </button>
-        </div>
-      </div>
+              <div className='w-[340px] bg-[#13151c] border border-white/[0.08] rounded-2xl p-7 flex flex-col gap-5'>
+                <div className='flex flex-col gap-1'>
+                  <h2 className='text-[17px] font-semibold text-slate-100 tracking-tight'>Welcome to EKION</h2>
+                  <p className='text-[13px] text-slate-500'>Please login to continue</p>
+                </div>
+                <button className='w-full flex items-center justify-center gap-3
+                py-[11px] rounded-xl text-sm font-medium text-white bg-linear-to-br 
+                from-white-500 to-violet-600 hover:from-indigo-600 hover:to-violet-800 
+                border border-indigo-500/30 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 
+                transition-all duration-150 cursor-pointer' onClick={googleLogin}>
+                  <FcGoogle  size={15}/>
+                  <span>Login with Google</span>
+                </button>
+              </div>
+            </div>
+      }
     </div>
   )
 }
