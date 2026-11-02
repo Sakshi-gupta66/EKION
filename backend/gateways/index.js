@@ -13,9 +13,10 @@ app.use(cookieParser())
 
 app.use(cors({
     origin: process.env.FRONTEND_URL,
-    credentials: true,
+    credentials: true
 }))
 app.use("/api/auth", proxy(process.env.AUTH_SERVICE_URL))
+app.use("/api/chat", protect, proxyWithHeader(process.env.CHAT_SERVICE_URL))
 app.use("/api/me",protect,getCurrentUser)
 app.get("/",(req,res)=>{
     res.json({message:"hello from gateway"})
