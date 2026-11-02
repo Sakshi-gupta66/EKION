@@ -5,6 +5,7 @@ import cors from "cors"
 import cookieParser from "cookie-parser"
 import protect from "./middleware/auth.middleware.js"
 import { getCurrentUser } from "./controllers/user.cotroller.js"
+import { proxyWithHeader } from "./utils/proxyWithHeader.js"
 
 dotenv.config()
 const port = process.env.PORT
@@ -17,6 +18,8 @@ app.use(cors({
 }))
 app.use("/api/auth", proxy(process.env.AUTH_SERVICE_URL))
 app.use("/api/chat", protect, proxyWithHeader(process.env.CHAT_SERVICE_URL))
+app.use("/api/agent", protect, proxy(process.env.AGENT_SERVICE_URL))
+
 app.use("/api/me",protect,getCurrentUser)
 app.get("/",(req,res)=>{
     res.json({message:"hello from gateway"})
