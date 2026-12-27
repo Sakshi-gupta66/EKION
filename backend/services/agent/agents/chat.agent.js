@@ -1,20 +1,69 @@
-import { getModel } from "../config/llm.models.js"
+import {
+  AIMessage,
+  HumanMessage,
+  SystemMessage,
+} from "@langchain/core/messages";
+import { getModel } from "../config/llm.models.js";
+import { getMemory } from "../config/memory.js";
 
 export const chatAgent = async (state)=>{
     const llm = await getModel("chat")
-    const systemPrompt = "You are a chat agent. You are helpful, creative, clever, and very friendly. You will answer the user's questions in a conversational manner. You will also provide explanations of concepts and help the user learn new things. You will also provide code examples if the user asks for them. You will also provide links to relevant resources if the user asks for them."
-    const response = await llm.invoke([
-        {
-            "role": "system",
-            "content": systemPrompt
-        },
-        {
-            "role": "user",
-            "content": state.prompt
-        }
-    ])
+    const history = await getMemory(state.conversationId);
+
+    const searchContext = state.searchResults
+      ? `
+      Web Search Results:
+
+      ${JSON.stringify(state.searchResults)}
+
+      Answer the user using only the above search results.
+      `
+      : "";
+
+    const systemPrompt = `You are EKION, an intelligent AI assistant.
+
+    ${searchContext}
+
+    If searchContext exists:
+
+    - Use search results to answer.
+    - Do not mention internal tools.  
+    
+    Rules:
+
+    - For simple questions, greetings, and short queries, respond naturally in plain text.
+    - For technical, educational, coding, or detailed topics, use clean Markdown.
+        
+    Formatting:
+
+
+    - Use # for titles and ## for sections.
+    - Leave a blank line after headings.
+    - Use bullet points for lists.
+    - Use numbered lists for steps.
+    - Use fenced code blocks with language tags for code.
+    - Keep paragraphs short and readable.
+    - Never write headings and content on the same line.
+    - Never generate large walls of text.`
+
+    const messages = [new SystemMessage(systemPrompt)];
+
+    history.forEach((msg) => {
+      if (msg.role == "user") {
+        messages.push(new HumanMessage(msg.content));
+      }
+      if (msg.role == "assistant") {
+        messages.push(new AIMessage(msg.content));
+      }
+    });
+
+    messages.push(new HumanMessage(state.prompt));
+
+    const response = await llm.invoke(messages);
+
     return {
-        ...state,
-        aiResponse: response.content 
-    }
-}
+      ...state,
+      aiResponse: response.content,
+    };
+  } 
+

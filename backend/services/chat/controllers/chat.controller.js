@@ -7,7 +7,7 @@ export const createConversation = async (req, res) => {
         const userID = req.headers["x-user-id"];
         console.log("User ID:", userID);
         const conversation = await Conversation.create({
-            userID: userID
+            userId: userID
         })
         return res.status(200).json(conversation);
     } catch (error) {
@@ -20,7 +20,7 @@ export const getConversations = async (req, res) => {
         const userID = req.headers["x-user-id"];
         console.log("User ID:", userID);
         const conversations = await Conversation.find({
-            userID: userID
+            userId: userID
         }).sort({createdAt: -1});
         return res.status(200).json(conversations);
     } catch (error) {
@@ -37,32 +37,50 @@ export const updateConversation = async (req, res) => {
         )
         return res.status(200).json(conversations);
     } catch (error) {
-        res.status(500).json({message: `update conversations error ${error}`});
+        return res.status(500).json({message: `update conversations error ${error}`});
     }
 }
+
+// export const saveMessage = async (req, res) => {
+//     try{
+//         const {conversationId, role, content} = req.body;
+
+//         const newMessage = await Message.create({
+//             conversationId: conversationId,
+//             role: role,
+//             content: content
+//         });
+//         return res.status(200).json(newMessage);
+//     } catch (error) {
+//         return res.status(500).json({message: `save message error ${error}`});
+//     }
+// }
 
 export const saveMessage = async (req, res) => {
     try{
-        const {conversationID, role, content} = req.body;
-        
+        console.log("saveMessage body:", req.body);
+        const {conversationId, role, content, images} = req.body;
+
         const newMessage = await Message.create({
-            conversationID: conversationID,
+            conversationId: conversationId,
             role: role,
-            content: content
+            content: content,
+            images
         });
         return res.status(200).json(newMessage);
     } catch (error) {
-        res.status(500).json({message: `save message error ${error}`});
+        console.log("saveMessage error:", error.message);
+        return res.status(500).json({message: `save message error ${error}`});
     }
 }
 
-export const getMessage = async (req, res) => {
+export const getMessages = async (req, res) => {
     try{        
         const messages = await Message.find({
-            conversationID: req.params.conversationID,
-        }).sort({createdAt: -1});
+            conversationId: req.params.conversationId,
+        })
         return res.status(200).json(messages);
     } catch (error) {
-        res.status(500).json({message: `get message error ${error}`});
+        return res.status(500).json({message: `get message error ${error}`});
     }
 }

@@ -1,56 +1,82 @@
 import { getModel } from "../config/llm.models.js"
+import {agent} from "../controllers/agent.controller.js"
 
 export const router = async (state)=>{
+
+    if(state.agent && state.agent !== "auto"){
+        return {
+            ...state,
+            agent:state.agent
+        }
+    }
+
+
+
+
+
     const llm = await getModel ("router")
     const prompt = `You are a router agent.
     The available agents are: 
-    chatAgent,
-    codeAgent, 
-    searchAgent, 
-    pdfAgent, 
-    pptAgent, 
-    visionAgent
+    - chat
+    - search
+    - coding
+    - pdf
+    - ppt
+    - vision 
     
     Rules:
-    chat:
-    General conversation
-    explanation of concepts
-    questions
-    learning
 
-    code:
-    code generation
-    debug code
-    build project
-    architecture design
-    API design
+chat:
+General conversation,
+explanations,
+learning,
+questions.
 
-    search:
-    search for information
-    news,
-    recent developments,
-    research papers,
-    internet lookup
+search:
+Current events,
+latest information,
+news,
+recent developments,
+internet lookup.
 
-    pdf:
-    question about generate pdf
-    or document context
+coding:
+Generate code,
+debug code,
+build projects,
+architecture,
+API design.
 
-    ppt:
-    question about generate ppts
-    or presentation context
+pdf:
+Questions about generate PDFs
+or document context.
 
-    vision:
-    image generation
-    image analysis
+ppt:
+Questions about generate ppts
+or ppt context.
 
-    Return ONLY one word:
-    chat, code, search, pdf, ppt, vision
+vision:
+  Generate image,
+  create image
 
-    
-    The user query is: ${state.query}. Please respond with the name of the agent that is best suited to handle this query.`
+Return ONLY one word:
+
+chat
+search
+coding
+pdf
+ppt
+vision
+
+User Query: ${state.prompt}`
+
     const response = await llm.invoke(prompt)
     console.log("Router response:", response.content)
+    const chosen = response.content.trim().toLowerCase()
+    // return {
+    //     ...state,
+    //     agent: validAgents.includes(chosen) ? chosen : "chat"
+    // }
+
     return {
         ...state,
         agent:response.content.trim().toLowerCase()

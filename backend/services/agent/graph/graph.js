@@ -2,7 +2,7 @@ import { StateGraph } from "@langchain/langgraph";
 import { agentState } from "./state.js";
 import { router } from "./router.js";
 import { chatAgent } from "../agents/chat.agent.js";
-import { codeAgent } from "../agents/code.agent.js";
+import { codingAgent } from "../agents/code.agent.js";
 import { pdfAgent } from "../agents/pdf.agent.js";
 import { searchAgent } from "../agents/search.agent.js";
 import { pptAgent } from "../agents/ppt.agent.js";
@@ -12,7 +12,7 @@ const workflow = new StateGraph(agentState)
 
 workflow.addNode("router",router)
 workflow.addNode("chat",chatAgent)
-workflow.addNode("code",codeAgent)
+workflow.addNode("coding",codingAgent)
 workflow.addNode("pdf",pdfAgent)
 workflow.addNode("search",searchAgent)
 workflow.addNode("ppt",pptAgent)
@@ -27,8 +27,8 @@ workflow.addConditionalEdges("router",(state)=>{
         case "search":
             return "search"
         
-        case "code":
-            return "code"
+        case "coding":
+            return "coding"
 
         case "pdf":
             return "pdf"
@@ -45,7 +45,7 @@ workflow.addConditionalEdges("router",(state)=>{
 },{
     chat: "chat",
     search: "search",
-    code: "code",
+    coding: "coding",
     pdf: "pdf",
     ppt: "ppt",
     vision: "vision"
@@ -54,7 +54,7 @@ workflow.addConditionalEdges("router",(state)=>{
 
 workflow.addEdge("search","chat")
 workflow.addEdge("chat","__end__")
-workflow.addEdge("code","__end__")
+workflow.addEdge("coding","__end__")
 workflow.addEdge("pdf","__end__")
 workflow.addEdge("ppt","__end__")
 workflow.addEdge("vision","__end__")
