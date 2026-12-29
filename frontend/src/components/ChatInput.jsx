@@ -58,13 +58,14 @@ function ChatInput() {
     setValue("")
     const data = await sendMessage(payload)
     // console.log(data.response)
-    if (data?.response) {
-      dispatch(addMessage({
-        role: "assistant",
-        content: data.response,
-        images: data.images
-      }))
-    }
+    const answer = data?.answer || data?.response
+    
+    if ( data ) {
+    dispatch(addMessage({ role: "assistant", content: answer, images: data?.images}))
+  } else {
+    console.log("Assistant reply missing — data was:", data)
+  }
+    
 
     
 
